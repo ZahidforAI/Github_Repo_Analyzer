@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GitHub Repo Analyzer - Get AI-powered insights on any GitHub repository">
+    <title>GitHub Repo Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="gh-header">
+        <div class="header-inner">
+            <div class="header-left">
+                <a href="/" class="logo-link">
+                    <svg height="32" viewBox="0 0 16 16" width="32" class="octicon">
+                        <path fill="#ffffff"
+                            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+                        </path>
+                    </svg>
+                    <span class="logo-text">Repo Analyzer</span>
+                </a>
+            </div>
+            <nav class="header-nav">
+                <a href="https://github.com" target="_blank" class="nav-link">GitHub</a>
+                <a href="#" class="nav-link"
+                    onclick="document.getElementById('repo-input').focus(); return false;">Analyze</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="main-content">
+        <section class="hero" id="hero-section">
+            <div class="hero-glow"></div>
+            <h1 class="hero-title">
+                <span class="gradient-text">GitHub Repo Analyzer</span>
+            </h1>
+            <p class="hero-subtitle">AI-powered insights from the web — no API keys needed, just paste a repo URL</p>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-bar" id="search-bar">
+                    <svg class="search-icon" viewBox="0 0 16 16" width="20" height="20">
+                        <path fill="#8b949e"
+                            d="M10.68 11.74a6 6 0 01-7.922-8.982 6 6 0 018.982 7.922l3.04 3.04a.749.749 0 01-.326 1.275.749.749 0 01-.734-.215l-3.04-3.04zM11.5 7a4.499 4.499 0 10-8.997 0A4.499 4.499 0 0011.5 7z">
+                        </path>
+                    </svg>
+                    <input type="text" id="repo-input"
+                        placeholder="Paste a GitHub repo URL  (e.g., https://github.com/facebook/react)"
+                        autocomplete="off" spellcheck="false">
+                    <button id="analyze-btn" onclick="analyzeRepo()">
+                        <span class="btn-text">Analyze</span>
+                        <svg class="btn-arrow" viewBox="0 0 16 16" width="16" height="16">
+                            <path fill="currentColor"
+                                d="M6.22 3.22a.75.75 0 011.06 0l4.25 4.25a.75.75 0 010 1.06l-4.25 4.25a.751.751 0 01-1.042-.018.751.751 0 01-.018-1.042L9.94 8 6.22 4.28a.75.75 0 010-1.06z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="search-hint">
+                    <span>Try:</span>
+                    <button class="hint-btn"
+                        onclick="fillExample('https://github.com/facebook/react')">facebook/react</button>
+                    <button class="hint-btn"
+                        onclick="fillExample('https://github.com/microsoft/vscode')">microsoft/vscode</button>
+                    <button class="hint-btn"
+                        onclick="fillExample('https://github.com/torvalds/linux')">torvalds/linux</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section class="loading-section" id="loading-section" style="display: none;">
+            <div class="loading-container">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <svg height="32" viewBox="0 0 16 16" width="32" class="spinner-icon">
+                        <path fill="#58a6ff"
+                            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+                        </path>
+                    </svg>
+                </div>
+                <h2 class="loading-title">Analyzing Repository...</h2>
+                <p class="loading-subtitle">The AI agent is searching the web and gathering insights</p>
+                <div class="loading-steps">
+                    <div class="step active" id="step-1">
+                        <div class="step-dot"></div>
+                        <span>Scraping repository page</span>
+                    </div>
+                    <div class="step" id="step-2">
+                        <div class="step-dot"></div>
+                        <span>Searching the web for context & discussions</span>
+                    </div>
+                    <div class="step" id="step-3">
+                        <div class="step-dot"></div>
+                        <span>Generating comprehensive AI report</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error State -->
+        <section class="error-section" id="error-section" style="display: none;">
+            <div class="error-container">
+                <svg viewBox="0 0 16 16" width="48" height="48" class="error-icon">
+                    <path fill="#f85149"
+                        d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575ZM8 5a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8 5Zm1 6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Z">
+                    </path>
+                </svg>
+                <h2 class="error-title">Analysis Failed</h2>
+                <p class="error-message" id="error-message"></p>
+                <button class="retry-btn" onclick="retryAnalysis()">
+                    <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path fill="currentColor"
+                            d="M1.705 8.005a.75.75 0 01.834.656 5.5 5.5 0 009.592 2.97l-1.204-1.204a.25.25 0 01.177-.427h3.646a.25.25 0 01.25.25v3.646a.25.25 0 01-.427.177l-1.38-1.38A7.002 7.002 0 011.05 8.84a.75.75 0 01.656-.834zM8 2.5a5.487 5.487 0 00-4.131 1.869l1.204 1.204A.25.25 0 014.896 6H1.25A.25.25 0 011 5.75V2.104a.25.25 0 01.427-.177l1.38 1.38A7.002 7.002 0 0114.95 7.16a.75.75 0 01-1.49.178A5.5 5.5 0 008 2.5z">
+                        </path>
+                    </svg>
+                    Try Again
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="results-section" style="display: none;">
+            <!-- Repo Header -->
+            <div class="repo-header" id="repo-header">
+                <div class="repo-header-top">
+                    <svg height="32" viewBox="0 0 16 16" width="32" class="repo-icon">
+                        <path fill="#58a6ff"
+                            d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1h-6a1 1 0 00-1 1v6.708A2.486 2.486 0 017.5 9h5V1.5zm-2 4.5a.75.75 0 000-1.5H7a.75.75 0 000 1.5h3.5z">
+                        </path>
+                    </svg>
+                    <div class="repo-header-info">
+                        <div class="repo-breadcrumb">
+                            <a id="owner-link" href="#" target="_blank" class="owner-name"></a>
+                            <span class="separator">/</span>
+                            <a id="repo-link" href="#" target="_blank" class="repo-name-link"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Analysis -->
+            <div class="analysis-section" id="analysis-section">
+                <div class="analysis-header">
+                    <h2 class="analysis-title">
+                        <svg viewBox="0 0 16 16" width="20" height="20">
+                            <path fill="#a371f7"
+                                d="M7.998 0a.75.75 0 01.533.217l1.494 1.438 2.074.138a.75.75 0 01.6.404l.899 1.898 1.838.98a.75.75 0 01.345.665l-.064 2.083 1.28 1.627a.75.75 0 010 .926l-1.28 1.627.064 2.083a.75.75 0 01-.345.665l-1.838.98-.9 1.898a.75.75 0 01-.599.404l-2.074.138-1.494 1.438a.75.75 0 01-1.066 0l-1.494-1.438-2.074-.138a.75.75 0 01-.6-.404l-.899-1.898-1.838-.98a.75.75 0 01-.345-.665l.064-2.083-1.28-1.627a.75.75 0 010-.926l1.28-1.627-.064-2.083a.75.75 0 01.345-.665l1.838-.98.9-1.898a.75.75 0 01.599-.404l2.074-.138L7.465.217A.75.75 0 017.998 0zM6.313 11.09a.75.75 0 001.07-.004l3.290-3.346a.75.75 0 10-1.07-1.05L6.84 9.456l-1.1-1.048a.75.75 0 10-1.034 1.086l1.607 1.596z">
+                            </path>
+                        </svg>
+                        AI-Powered Analysis
+                    </h2>
+                    <span class="powered-by">Powered by Groq · LangChain · Web Search</span>
+                </div>
+                <div class="analysis-content" id="analysis-content"></div>
+            </div>
+
+            <!-- Back button -->
+            <div class="back-section">
+                <button class="back-btn" onclick="resetView()">
+                    <svg viewBox="0 0 16 16" width="16" height="16">
+                        <path fill="currentColor"
+                            d="M9.78 12.78a.75.75 0 01-1.06 0L4.47 8.53a.75.75 0 010-1.06l4.25-4.25a.751.751 0 011.042.018.751.751 0 01.018 1.042L6.06 8l3.72 3.72a.75.75 0 010 1.06z">
+                        </path>
+                    </svg>
+                    Analyze Another Repository
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="gh-footer">
+        <div class="footer-inner">
+            <div class="footer-left">
+                <svg height="24" viewBox="0 0 16 16" width="24" class="footer-mark">
+                    <path fill="#8b949e"
+                        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+                    </path>
+                </svg>
+                <span>© 2026 GitHub Repo Analyzer</span>
+            </div>
+            <div class="footer-links">
+                <span>Built with FastAPI · Groq · LangChain</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

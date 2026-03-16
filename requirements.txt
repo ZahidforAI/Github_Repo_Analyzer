@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+groq
+langchain
+langchain-groq
+langchain-community
+duckduckgo-search
+beautifulsoup4
+jinja2
+python-multipart
